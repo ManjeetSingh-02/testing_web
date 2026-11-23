@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, isTextUIPart, type UIMessage } from 'ai';
 import { useRealtime, type ClientSubscriptionToken } from 'inngest/react';
-import './App.css';
 import { authClient, signin, signout } from './lib/auth-client';
 
 type Workspace = {
@@ -216,34 +215,58 @@ function ConversationChat({
   };
 
   return (
-    <section className="chat-panel panel">
-      <div className="panel-heading">
-        <div>
-          <span className="step">05</span>
-          <h3>Conversation chat</h3>
+    <section className="mt-[18px] flex min-h-[520px] flex-col rounded-[5px] border border-[#dce4df] bg-white p-[25px] shadow-[0_10px_24px_#17201f05]">
+      <div className="mb-[24px] flex items-center justify-between">
+        <div className="flex items-center gap-[12px]">
+          <span className="rounded-[3px] bg-[#e9f1e8] px-[8px] py-[6px] font-[500_0.69rem_'DM_Mono',monospace] tracking-[0.12em] text-[#245c4e]">
+            05
+          </span>
+          <h3 className="m-0 text-[1.04rem] tracking-[-0.03em]">Conversation chat</h3>
         </div>
-        <span className={`generation-status ${displayStatus.toLowerCase()}`}>{displayStatus}</span>
+        <span
+          className={`rounded-[20px] px-[9px] py-[6px] font-[500_0.65rem_'DM_Mono',monospace] ${
+            displayStatus === 'GENERATING'
+              ? 'bg-[#fff2c7] text-[#7a5a00]'
+              : displayStatus === 'READY'
+                ? 'bg-[#e6f4df] text-[#28613c]'
+                : displayStatus === 'ERROR'
+                  ? 'bg-[#f9e3e1] text-[#b64040]'
+                  : 'bg-[#edf1ed] text-[#75807c]'
+          }`}
+        >
+          {displayStatus}
+        </span>
       </div>
 
       <div
-        className="chat-messages"
+        className="max-h-[520px] min-h-[360px] flex-1 overflow-auto rounded-[3px] border border-[#dce4df] bg-[#fbfcfa] p-[18px]"
         aria-live="polite"
       >
         {initialLoading ? (
-          <p className="empty">Loading messages…</p>
+          <p className="text-[0.8rem] text-[#75807c]">Loading messages…</p>
         ) : messages.length === 0 && !(displayStatus === 'GENERATING' && streamedText) ? (
-          <p className="empty">Start chatting with this workspace conversation.</p>
+          <p className="text-[0.8rem] text-[#75807c]">
+            Start chatting with this workspace conversation.
+          </p>
         ) : (
           <>
             {messages.map(message => (
               <div
-                className={`chat-message ${message.role}`}
+                className={`mb-[14px] flex max-w-[78%] flex-col ${
+                  message.role === 'user' ? 'ml-auto items-end' : ''
+                }`}
                 key={message.id}
               >
-                <span className="chat-role">
+                <span className="mb-[5px] font-mono text-[0.65rem] font-medium text-[#75807c]">
                   {message.role === 'assistant' ? 'Assistant' : 'You'}
                 </span>
-                <div className="chat-bubble">
+                <div
+                  className={`overflow-wrap-anywhere rounded-[12px_12px_12px_3px] px-[13px] py-[10px] whitespace-pre-wrap ${
+                    message.role === 'user'
+                      ? 'rounded-[12px_12px_3px_12px] bg-[#245c4e] text-white'
+                      : 'bg-[#e9f1e8]'
+                  }`}
+                >
                   {message.parts
                     .filter(isTextUIPart)
                     .map(part => part.text)
@@ -256,9 +279,13 @@ function ConversationChat({
               </div>
             ))}
             {displayStatus === 'GENERATING' && streamedText && (
-              <div className="chat-message assistant">
-                <span className="chat-role">Assistant</span>
-                <div className="chat-bubble">{streamedText}</div>
+              <div className="mb-[14px] flex max-w-[78%] flex-col">
+                <span className="mb-[5px] font-mono text-[0.65rem] font-medium text-[#75807c]">
+                  Assistant
+                </span>
+                <div className="overflow-wrap-anywhere rounded-[12px_12px_12px_3px] bg-[#e9f1e8] px-[13px] py-[10px] whitespace-pre-wrap">
+                  {streamedText}
+                </div>
               </div>
             )}
           </>
@@ -266,10 +293,11 @@ function ConversationChat({
       </div>
 
       <form
-        className="chat-composer"
+        className="mt-[14px] grid grid-cols-[minmax(0,1fr)_auto] items-center"
         onSubmit={handleSubmit}
       >
         <input
+          className="w-full rounded-l-[3px] border border-[#dce4df] bg-[#fbfcfa] px-[12px] py-[11px] text-[#17201f] outline-none focus:border-[#245c4e] focus:ring-[3px] focus:ring-[#245c4e14]"
           value={input}
           onChange={event => setInput(event.target.value)}
           placeholder="Ask about your workspace sources..."
@@ -277,7 +305,7 @@ function ConversationChat({
         />
         {status === 'submitted' || status === 'streaming' ? (
           <button
-            className="primary-button chat-send"
+            className="h-[42px] min-w-[82px] rounded-r-[3px] border-0 bg-[#245c4e] px-[15px] py-[12px] font-semibold text-white hover:bg-[#19483d] disabled:cursor-not-allowed disabled:opacity-50"
             type="button"
             onClick={stop}
           >
@@ -285,7 +313,7 @@ function ConversationChat({
           </button>
         ) : (
           <button
-            className="primary-button chat-send"
+            className="h-[42px] min-w-[82px] rounded-r-[3px] border-0 bg-[#245c4e] px-[15px] py-[12px] font-semibold text-white hover:bg-[#19483d] disabled:cursor-not-allowed disabled:opacity-50"
             type="submit"
             disabled={!input.trim()}
           >
@@ -520,16 +548,25 @@ function App() {
     }
   };
 
-  if (sessionPending) return <div className="loading-screen">Checking your session…</div>;
+  if (sessionPending)
+    return (
+      <div className="grid min-h-screen place-items-center bg-[#f5f7f3] font-['DM_Sans',system-ui,sans-serif]">
+        Checking your session…
+      </div>
+    );
   if (!user) {
     return (
-      <main className="auth-screen">
-        <div className="auth-card">
-          <span className="eyebrow">KNOWLEDGE BOOK</span>
-          <h1>Source Lab</h1>
-          <p>Sign in to test workspaces, source ingestion, and processing.</p>
+      <main className="grid min-h-screen place-items-center bg-[#f5f7f3] font-['DM_Sans',system-ui,sans-serif]">
+        <div className="w-[min(420px,90vw)] border border-[#dce4df] bg-white p-[42px] text-center">
+          <span className="font-mono text-[0.69rem] font-medium tracking-[0.12em] text-[#245c4e]">
+            KNOWLEDGE BOOK
+          </span>
+          <h1 className="mt-[12px] mb-[8px] text-[#17201f]">Source Lab</h1>
+          <p className="mt-0 mb-[28px] text-[0.9rem] text-[#75807c]">
+            Sign in to test workspaces, source ingestion, and processing.
+          </p>
           <button
-            className="primary-button wide"
+            className="flex w-full items-center justify-between rounded-[3px] border-0 bg-[#245c4e] px-[15px] py-[12px] text-left font-semibold text-white hover:bg-[#19483d]"
             onClick={() => signin()}
           >
             Login with Google
@@ -542,16 +579,20 @@ function App() {
   const selectedWorkspace = workspaces.find(workspace => workspace.id === selectedId);
 
   return (
-    <div className="app-shell">
-      <header className="topbar">
+    <div className="min-h-screen bg-[#f5f7f3] font-['DM_Sans',system-ui,sans-serif] text-[#17201f]">
+      <header className="flex items-start justify-between border-b border-[#dce4df] bg-white px-[max(5vw,32px)] pt-[34px] pb-[25px] max-[700px]:block">
         <div>
-          <span className="eyebrow">KNOWLEDGE BOOK / TEST CONSOLE</span>
-          <h1>Source Lab</h1>
+          <span className="font-mono text-[0.69rem] font-medium tracking-[0.12em] text-[#245c4e]">
+            KNOWLEDGE BOOK / TEST CONSOLE
+          </span>
+          <h1 className="mt-[4px] mb-0 text-[clamp(2rem,4vw,3.8rem)] font-semibold tracking-[-0.08em] text-[#17201f]">
+            Source Lab
+          </h1>
         </div>
-        <div className="user-actions">
+        <div className="flex items-center gap-[18px] text-[0.82rem] text-[#75807c] max-[700px]:mt-[18px] max-[700px]:justify-between">
           <span>{user.name || user.email}</span>
           <button
-            className="ghost-button"
+            className="border-0 bg-transparent px-0 py-[8px] font-semibold text-[#245c4e]"
             onClick={() => signout()}
           >
             Sign out
@@ -559,32 +600,55 @@ function App() {
         </div>
       </header>
 
-      <main className="content">
-        <div className="intro">
+      <main className="mx-auto max-w-[1200px] px-[max(5vw,32px)] pt-[55px] pb-[80px] max-[700px]:pt-[35px]">
+        <div className="mb-[28px] flex items-end justify-between max-[700px]:block">
           <div>
-            <p className="section-kicker">END-TO-END CHECK</p>
-            <h2>Build a workspace, then feed it sources.</h2>
+            <p className="font-mono text-[0.69rem] font-medium tracking-[0.12em] text-[#245c4e]">
+              END-TO-END CHECK
+            </p>
+            <h2 className="mt-[6px] mb-0 text-[clamp(1.5rem,3vw,2.4rem)] tracking-[-0.06em] text-[#17201f]">
+              Build a workspace, then feed it sources.
+            </h2>
           </div>
-          <span className="live-pill">
-            <i /> API connected
+          <span className="rounded-[20px] bg-[#c8f169] px-[13px] py-[8px] font-mono text-[0.7rem] font-medium text-[#245c4e] max-[700px]:mt-[18px] max-[700px]:inline-block">
+            <i className="mr-[7px] inline-block h-[6px] w-[6px] rounded-full bg-[#245c4e]" /> API
+            connected
           </span>
         </div>
 
-        {message && <div className={`notice ${message.type}`}>{message.text}</div>}
+        {message && (
+          <div
+            className={`mb-[20px] rounded-[3px] px-[15px] py-[12px] text-[0.8rem] ${
+              message.type === 'success'
+                ? 'bg-[#e6f4df] text-[#28613c]'
+                : 'bg-[#f9e3e1] text-[#b64040]'
+            }`}
+          >
+            {message.text}
+          </div>
+        )}
 
-        <section className="workspace-grid">
-          <div className="panel">
-            <div className="panel-heading">
-              <div>
-                <span className="step">01</span>
-                <h3>Create workspace</h3>
+        <section className="grid grid-cols-2 gap-[18px] max-[700px]:grid-cols-1">
+          <div className="rounded-[5px] border border-[#dce4df] bg-white p-[25px] shadow-[0_10px_24px_#17201f05]">
+            <div className="mb-[24px] flex items-center justify-between">
+              <div className="flex items-center gap-[12px]">
+                <span className="rounded-[3px] bg-[#e9f1e8] px-[8px] py-[6px] font-mono text-[0.69rem] font-medium tracking-[0.12em] text-[#245c4e]">
+                  01
+                </span>
+                <h3 className="m-0 text-[1.04rem] tracking-[-0.03em]">Create workspace</h3>
               </div>
-              <span className="count">{workspaces.length} total</span>
+              <span className="font-mono text-[0.7rem] text-[#75807c]">
+                {workspaces.length} total
+              </span>
             </div>
-            <form onSubmit={handleCreateWorkspace}>
-              <label>
+            <form
+              className="grid gap-[16px]"
+              onSubmit={handleCreateWorkspace}
+            >
+              <label className="grid gap-[7px] text-[0.77rem] font-semibold text-[#245c4e]">
                 Workspace title
                 <input
+                  className="w-full rounded-[3px] border border-[#dce4df] bg-[#fbfcfa] px-[12px] py-[11px] text-[#17201f] outline-none focus:border-[#245c4e] focus:ring-[3px] focus:ring-[#245c4e14]"
                   required
                   minLength={5}
                   maxLength={50}
@@ -593,9 +657,11 @@ function App() {
                   placeholder="My research space"
                 />
               </label>
-              <label>
-                Description <span className="optional">optional</span>
+              <label className="grid gap-[7px] text-[0.77rem] font-semibold text-[#245c4e]">
+                Description{' '}
+                <span className="font-mono text-[0.7rem] font-normal text-[#75807c]">optional</span>
                 <textarea
+                  className="min-h-[90px] w-full resize-y rounded-[3px] border border-[#dce4df] bg-[#fbfcfa] px-[12px] py-[11px] text-[#17201f] outline-none focus:border-[#245c4e] focus:ring-[3px] focus:ring-[#245c4e14]"
                   minLength={10}
                   maxLength={300}
                   value={workspaceDescription}
@@ -604,7 +670,7 @@ function App() {
                 />
               </label>
               <button
-                className="primary-button"
+                className="flex items-center justify-between rounded-[3px] border-0 bg-[#245c4e] px-[15px] py-[12px] text-left font-semibold text-white hover:bg-[#19483d] disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={loading}
               >
                 Create workspace <span>→</span>
@@ -612,27 +678,38 @@ function App() {
             </form>
           </div>
 
-          <div className="panel workspace-list">
-            <div className="panel-heading">
-              <div>
-                <span className="step">02</span>
-                <h3>Your workspaces</h3>
+          <div className="max-h-[350px] overflow-auto rounded-[5px] border border-[#dce4df] bg-white p-[25px] shadow-[0_10px_24px_#17201f05]">
+            <div className="mb-[24px] flex items-center justify-between">
+              <div className="flex items-center gap-[12px]">
+                <span className="rounded-[3px] bg-[#e9f1e8] px-[8px] py-[6px] font-mono text-[0.69rem] font-medium tracking-[0.12em] text-[#245c4e]">
+                  02
+                </span>
+                <h3 className="m-0 text-[1.04rem] tracking-[-0.03em]">Your workspaces</h3>
               </div>
             </div>
             {workspaces.length === 0 ? (
-              <p className="empty">Create your first workspace to get started.</p>
+              <p className="text-[0.8rem] text-[#75807c]">
+                Create your first workspace to get started.
+              </p>
             ) : (
               workspaces.map(workspace => (
                 <div
-                  className={`workspace-row ${workspace.id === selectedId ? 'selected' : ''}`}
+                  className={`flex items-center gap-[10px] border-t border-[#dce4df] py-[13px] ${
+                    workspace.id === selectedId ? '-mx-[10px] bg-[#f0f7e9] px-[10px]' : ''
+                  }`}
                   key={workspace.id}
                 >
-                  <button onClick={() => setSelectedId(workspace.id)}>
+                  <button
+                    className="flex grid flex-1 gap-[3px] border-0 bg-transparent text-left text-[#17201f]"
+                    onClick={() => setSelectedId(workspace.id)}
+                  >
                     <strong>{workspace.title}</strong>
-                    <small>{workspace.description || 'No description'}</small>
+                    <small className="overflow-hidden text-[0.72rem] text-ellipsis whitespace-nowrap text-[#75807c]">
+                      {workspace.description || 'No description'}
+                    </small>
                   </button>
                   <button
-                    className="delete-button"
+                    className="border-0 bg-transparent text-[1.3rem] leading-none text-[#aab5ae] hover:text-[#b64040]"
                     onClick={() => deleteWorkspace(workspace.id)}
                     aria-label={`Delete ${workspace.title}`}
                   >
@@ -644,20 +721,32 @@ function App() {
           </div>
         </section>
 
-        <section className="source-section">
-          <div className="source-header">
+        <section className="mt-[58px]">
+          <div className="mb-[28px] flex items-end justify-between max-[700px]:block">
             <div>
-              <p className="section-kicker">SOURCE INGESTION</p>
-              <h2>{selectedWorkspace ? selectedWorkspace.title : 'Select a workspace'}</h2>
+              <p className="font-mono text-[0.69rem] font-medium tracking-[0.12em] text-[#245c4e]">
+                SOURCE INGESTION
+              </p>
+              <h2 className="mt-[6px] mb-0 text-[clamp(1.5rem,3vw,2.4rem)] tracking-[-0.06em] text-[#17201f]">
+                {selectedWorkspace ? selectedWorkspace.title : 'Select a workspace'}
+              </h2>
             </div>
-            {selectedWorkspace && <span className="count">{sources.length} sources</span>}
+            {selectedWorkspace && (
+              <span className="font-mono text-[0.7rem] text-[#75807c]">
+                {sources.length} sources
+              </span>
+            )}
           </div>
-          <div className="source-grid">
-            <div className="panel">
-              <form onSubmit={handleCreateSource}>
-                <label>
+          <div className="grid grid-cols-[0.9fr_1.1fr] gap-[18px] max-[700px]:grid-cols-1">
+            <div className="rounded-[5px] border border-[#dce4df] bg-white p-[25px] shadow-[0_10px_24px_#17201f05]">
+              <form
+                className="grid gap-[16px]"
+                onSubmit={handleCreateSource}
+              >
+                <label className="grid gap-[7px] text-[0.77rem] font-semibold text-[#245c4e]">
                   Source title
                   <input
+                    className="w-full rounded-[3px] border border-[#dce4df] bg-[#fbfcfa] px-[12px] py-[11px] text-[#17201f] outline-none focus:border-[#245c4e] focus:ring-[3px] focus:ring-[#245c4e14]"
                     required
                     maxLength={50}
                     value={sourceTitle}
@@ -665,9 +754,10 @@ function App() {
                     placeholder="Give this source a name"
                   />
                 </label>
-                <label>
+                <label className="grid gap-[7px] text-[0.77rem] font-semibold text-[#245c4e]">
                   Source type
                   <select
+                    className="w-full rounded-[3px] border border-[#dce4df] bg-[#fbfcfa] px-[12px] py-[11px] text-[#17201f] outline-none focus:border-[#245c4e] focus:ring-[3px] focus:ring-[#245c4e14]"
                     value={sourceType}
                     onChange={event => setSourceType(event.target.value as Source['type'])}
                   >
@@ -677,9 +767,10 @@ function App() {
                   </select>
                 </label>
                 {sourceType === 'WEBSITE' && (
-                  <label>
+                  <label className="grid gap-[7px] text-[0.77rem] font-semibold text-[#245c4e]">
                     Website URL
                     <input
+                      className="w-full rounded-[3px] border border-[#dce4df] bg-[#fbfcfa] px-[12px] py-[11px] text-[#17201f] outline-none focus:border-[#245c4e] focus:ring-[3px] focus:ring-[#245c4e14]"
                       required
                       type="url"
                       value={sourceUrl}
@@ -689,9 +780,10 @@ function App() {
                   </label>
                 )}
                 {sourceType === 'TEXT' && (
-                  <label>
+                  <label className="grid gap-[7px] text-[0.77rem] font-semibold text-[#245c4e]">
                     Content
                     <textarea
+                      className="min-h-[90px] w-full resize-y rounded-[3px] border border-[#dce4df] bg-[#fbfcfa] px-[12px] py-[11px] text-[#17201f] outline-none focus:border-[#245c4e] focus:ring-[3px] focus:ring-[#245c4e14]"
                       required
                       value={sourceContent}
                       onChange={event => setSourceContent(event.target.value)}
@@ -700,9 +792,10 @@ function App() {
                   </label>
                 )}
                 {sourceType === 'PDF' && (
-                  <label>
+                  <label className="grid gap-[7px] text-[0.77rem] font-semibold text-[#245c4e]">
                     PDF file
                     <input
+                      className="w-full rounded-[3px] border border-[#dce4df] bg-[#fbfcfa] px-[12px] py-[11px] text-[#17201f] outline-none focus:border-[#245c4e] focus:ring-[3px] focus:ring-[#245c4e14]"
                       required
                       id="source-file"
                       type="file"
@@ -712,46 +805,64 @@ function App() {
                   </label>
                 )}
                 <button
-                  className="primary-button"
+                  className="flex items-center justify-between rounded-[3px] border-0 bg-[#245c4e] px-[15px] py-[12px] text-left font-semibold text-white hover:bg-[#19483d] disabled:cursor-not-allowed disabled:opacity-50"
                   disabled={loading || !selectedId}
                 >
                   {loading ? 'Sending…' : 'Create source'} <span>→</span>
                 </button>
-                {!selectedId && <p className="hint">Create or select a workspace first.</p>}
+                {!selectedId && (
+                  <p className="text-[0.8rem] text-[#75807c]">
+                    Create or select a workspace first.
+                  </p>
+                )}
               </form>
             </div>
-            <div className="panel source-list">
-              <div className="panel-heading">
-                <div>
-                  <span className="step">03</span>
-                  <h3>Created sources</h3>
+            <div className="min-h-[300px] rounded-[5px] border border-[#dce4df] bg-white p-[25px] shadow-[0_10px_24px_#17201f05]">
+              <div className="mb-[24px] flex items-center justify-between">
+                <div className="flex items-center gap-[12px]">
+                  <span className="rounded-[3px] bg-[#e9f1e8] px-[8px] py-[6px] font-mono text-[0.69rem] font-medium tracking-[0.12em] text-[#245c4e]">
+                    03
+                  </span>
+                  <h3 className="m-0 text-[1.04rem] tracking-[-0.03em]">Created sources</h3>
                 </div>
               </div>
               {sources.length === 0 ? (
-                <p className="empty">Sources created in this workspace will appear here.</p>
+                <p className="text-[0.8rem] text-[#75807c]">
+                  Sources created in this workspace will appear here.
+                </p>
               ) : (
                 sources.map(source => (
                   <div
-                    className="source-row"
+                    className="flex items-center gap-[10px] border-t border-[#dce4df] py-[13px]"
                     key={source.id}
                   >
                     <button
-                      className="source-select"
+                      className="flex min-w-0 flex-1 items-center gap-[10px] border-0 bg-transparent p-0 text-left text-[#17201f] disabled:cursor-wait disabled:opacity-65"
                       onClick={() => openSource(source.id)}
                       disabled={sourceDetailLoading}
                     >
-                      <div className={`source-icon ${source.type.toLowerCase()}`}>
+                      <div
+                        className={`grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full font-semibold ${
+                          source.type === 'PDF'
+                            ? 'bg-[#f8e9df] text-[#aa653d]'
+                            : source.type === 'TEXT'
+                              ? 'bg-[#e9e9f5] text-[#54549a]'
+                              : 'bg-[#e8f1e8] text-[#245c4e]'
+                        }`}
+                      >
                         {source.type === 'WEBSITE' ? '↗' : source.type === 'PDF' ? '▤' : '≡'}
                       </div>
-                      <div className="source-info">
-                        <strong>{source.title}</strong>
-                        <small>
+                      <div className="grid min-w-0 flex-1 gap-[2px]">
+                        <strong className="overflow-hidden text-ellipsis whitespace-nowrap">
+                          {source.title}
+                        </strong>
+                        <small className="overflow-hidden text-[0.72rem] text-ellipsis whitespace-nowrap text-[#75807c]">
                           {source.type} · {source.status}
                         </small>
                       </div>
                     </button>
                     <button
-                      className="delete-button"
+                      className="border-0 bg-transparent text-[1.3rem] leading-none text-[#aab5ae] hover:text-[#b64040]"
                       onClick={() => deleteSource(source.id)}
                       aria-label={`Delete ${source.title}`}
                     >
@@ -765,17 +876,21 @@ function App() {
         </section>
 
         {selectedSource && (
-          <section className="source-detail panel">
-            <div className="source-detail-header">
+          <section className="mt-[20px] rounded-[5px] border border-[#dce4df] bg-white p-[25px] shadow-[0_10px_24px_#17201f05]">
+            <div className="mb-[20px] flex items-start justify-between">
               <div>
-                <p className="section-kicker">SOURCE DETAIL</p>
-                <h2>{selectedSource.title}</h2>
-                <span className="count">
+                <p className="font-mono text-[0.69rem] font-medium tracking-[0.12em] text-[#245c4e]">
+                  SOURCE DETAIL
+                </p>
+                <h2 className="mt-[6px] mb-[6px] text-[clamp(1.5rem,3vw,2.4rem)] tracking-[-0.06em] text-[#17201f]">
+                  {selectedSource.title}
+                </h2>
+                <span className="font-mono text-[0.7rem] text-[#75807c]">
                   {selectedSource.type} · {selectedSource.status}
                 </span>
               </div>
               <button
-                className="ghost-button"
+                className="border-0 bg-transparent px-0 py-[8px] font-semibold text-[#245c4e]"
                 onClick={() => setSelectedSource(null)}
               >
                 Close ×
@@ -783,14 +898,15 @@ function App() {
             </div>
             {selectedSource.type === 'PDF' && selectedSource.url ? (
               <iframe
-                className="pdf-preview"
+                className="min-h-[720px] w-full rounded-[3px] border border-[#dce4df] bg-[#eef1ed]"
                 src={selectedSource.url}
                 title={selectedSource.title}
               />
             ) : (
-              <div className="source-content">
+              <div className="rounded-[3px] border border-[#dce4df] bg-[#fbfcfa] p-[18px]">
                 {selectedSource.type === 'WEBSITE' && selectedSource.url && (
                   <a
+                    className="text-[0.82rem] break-all text-[#245c4e]"
                     href={selectedSource.url}
                     target="_blank"
                     rel="noreferrer"
@@ -798,7 +914,7 @@ function App() {
                     {selectedSource.url}
                   </a>
                 )}
-                <pre>
+                <pre className="overflow-wrap-anywhere mt-[18px] mb-0 font-['DM_Sans',sans-serif] text-[0.85rem] leading-[1.6] whitespace-pre-wrap text-[#17201f]">
                   {selectedSource.content?.trim() ||
                     'Content is not available yet. The source may still be processing.'}
                 </pre>
@@ -807,24 +923,32 @@ function App() {
           </section>
         )}
 
-        <section className="conversation-section">
-          <div className="source-header">
+        <section className="mt-[58px]">
+          <div className="mb-[28px] flex items-end justify-between max-[700px]:block">
             <div>
-              <p className="section-kicker">CONVERSATION API</p>
-              <h2>{selectedWorkspace ? selectedWorkspace.title : 'Select a workspace'}</h2>
+              <p className="font-mono text-[0.69rem] font-medium tracking-[0.12em] text-[#245c4e]">
+                CONVERSATION API
+              </p>
+              <h2 className="mt-[6px] mb-0 text-[clamp(1.5rem,3vw,2.4rem)] tracking-[-0.06em] text-[#17201f]">
+                {selectedWorkspace ? selectedWorkspace.title : 'Select a workspace'}
+              </h2>
             </div>
             {selectedWorkspace && (
-              <span className="count">{conversations.length} conversations</span>
+              <span className="font-mono text-[0.7rem] text-[#75807c]">
+                {conversations.length} conversations
+              </span>
             )}
           </div>
-          <div className="conversation-panel panel">
-            <div className="panel-heading">
-              <div>
-                <span className="step">04</span>
-                <h3>Conversation endpoints</h3>
+          <div className="max-w-[760px] rounded-[5px] border border-[#dce4df] bg-white p-[25px] shadow-[0_10px_24px_#17201f05]">
+            <div className="mb-[24px] flex items-center justify-between">
+              <div className="flex items-center gap-[12px]">
+                <span className="rounded-[3px] bg-[#e9f1e8] px-[8px] py-[6px] font-mono text-[0.69rem] font-medium tracking-[0.12em] text-[#245c4e]">
+                  04
+                </span>
+                <h3 className="m-0 text-[1.04rem] tracking-[-0.03em]">Conversation endpoints</h3>
               </div>
               <button
-                className="ghost-button"
+                className="border-0 bg-transparent px-0 py-[8px] font-semibold text-[#245c4e]"
                 onClick={deleteAllConversations}
                 disabled={!selectedId || !conversations.length}
               >
@@ -832,33 +956,49 @@ function App() {
               </button>
             </div>
             <button
-              className="primary-button"
+              className="flex w-full items-center justify-between rounded-[3px] border-0 bg-[#245c4e] px-[15px] py-[12px] text-left font-semibold text-white hover:bg-[#19483d] disabled:cursor-not-allowed disabled:opacity-50"
               onClick={createConversation}
               disabled={loading || !selectedId}
             >
               {loading ? 'Sending…' : 'Create conversation'} <span>→</span>
             </button>
-            {!selectedId && <p className="hint">Create or select a workspace first.</p>}
-            <div className="conversation-list">
+            {!selectedId && (
+              <p className="text-[0.8rem] text-[#75807c]">Create or select a workspace first.</p>
+            )}
+            <div className="mt-[18px]">
               {conversations.length === 0 ? (
-                <p className="empty">Conversations created in this workspace will appear here.</p>
+                <p className="text-[0.8rem] text-[#75807c]">
+                  Conversations created in this workspace will appear here.
+                </p>
               ) : (
                 conversations.map(conversation => (
                   <div
-                    className={`conversation-row ${selectedConversationId === conversation.id ? 'selected' : ''}`}
+                    className={`flex items-center gap-[10px] border-t border-[#dce4df] py-[13px] ${
+                      selectedConversationId === conversation.id
+                        ? '-mx-[10px] bg-[#f0f7e9] px-[10px]'
+                        : ''
+                    }`}
                     key={conversation.id}
                   >
                     <button
-                      className="conversation-select"
+                      className="min-w-0 flex-1 border-0 bg-transparent p-0 text-left text-[#17201f]"
                       onClick={() => setSelectedConversationId(conversation.id)}
                       aria-pressed={selectedConversationId === conversation.id}
                     >
-                      <div className="conversation-info">
-                        <strong>{conversation.title}</strong>
-                        <small>
+                      <div className="grid min-w-0 flex-1 gap-[3px]">
+                        <strong className="overflow-hidden text-ellipsis whitespace-nowrap">
+                          {conversation.title}
+                        </strong>
+                        <small className="overflow-hidden font-mono text-[0.7rem] font-normal text-ellipsis whitespace-nowrap text-[#75807c]">
                           {conversation.id} ·{' '}
                           <span
-                            className={`conversation-status ${conversation.status.toLowerCase()}`}
+                            className={`font-semibold ${
+                              conversation.status === 'GENERATING'
+                                ? 'text-[#7a5a00]'
+                                : conversation.status === 'READY'
+                                  ? 'text-[#28613c]'
+                                  : 'text-[#b64040]'
+                            }`}
                           >
                             {conversation.status}
                           </span>
@@ -866,7 +1006,7 @@ function App() {
                       </div>
                     </button>
                     <button
-                      className="delete-button"
+                      className="border-0 bg-transparent text-[1.3rem] leading-none text-[#aab5ae] hover:text-[#b64040]"
                       onClick={() => deleteConversation(conversation.id)}
                       aria-label={`Delete ${conversation.title}`}
                     >
