@@ -1,4 +1,3 @@
-import { Spinner } from '@/components/ui/spinner';
 import { Toaster } from '@/components/ui/toast';
 import { authClient } from '@/lib/auth-client';
 import { queryClient } from '@/lib/query';
@@ -6,6 +5,7 @@ import { ThemeProvider } from '@/providers/theme-provider';
 import { routeTree } from '@/routeTree.gen';
 import { useEffect } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { IconLoader2 } from '@tabler/icons-react';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
 
 // Create a new router instance
@@ -33,7 +33,7 @@ export default function App() {
       <ThemeProvider>
         {isPending ? (
           <div className="flex min-h-screen items-center justify-center">
-            <Spinner className="size-6" />
+            <IconLoader2 className="animate-spin" />
           </div>
         ) : (
           <RouterProvider

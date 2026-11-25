@@ -9,7 +9,7 @@ import {
   IconInfoCircle,
   IconAlertTriangle,
   IconAlertOctagon,
-  IconLoader,
+  IconLoader2,
 } from '@tabler/icons-react';
 
 const toast = ToastPrimitive.createToastManager();
@@ -173,7 +173,7 @@ function ToastIcon({ type }: { type: string | undefined }) {
 
   if (type === 'loading') {
     icon = (
-      <IconLoader
+      <IconLoader2
         className="animate-spin"
         aria-hidden="true"
       />
