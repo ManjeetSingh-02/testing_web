@@ -18,6 +18,28 @@ type ConversationMessage = {
   parts: UIMessage['parts'];
 };
 
+export type ConversationRealtimeData = {
+  status?: Exclude<Conversation['status'], 'GENERATING'>;
+  data?: {
+    title?: string;
+    message?: {
+      id: string;
+      token: string;
+    };
+  } & ({ title: string } | { message: { id: string; token: string } });
+} & (
+  | { status: Exclude<Conversation['status'], 'GENERATING'> }
+  | {
+      data: {
+        title?: string;
+        message?: {
+          id: string;
+          token: string;
+        };
+      } & ({ title: string } | { message: { id: string; token: string } });
+    }
+);
+
 export type ConversationMessagesResponse = ApiResponse<ConversationMessage[]>;
 
 export type CreateMessageData = {

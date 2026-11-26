@@ -19,6 +19,8 @@ export type SourceResponse = ApiResponse<
   }
 >;
 
+export type SourceRealtimeData = { status: Exclude<Source['status'], 'PENDING'> };
+
 export type CreateSourceResponse = ApiResponse<Pick<Source, 'id'>>;
 
 export type CreateSourceData = { title: string } & (
