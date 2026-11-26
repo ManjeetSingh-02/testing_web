@@ -35,11 +35,11 @@ export const Route = createFileRoute('/(auth)/')({
       <section className="flex min-h-full flex-col items-center justify-center gap-4 px-4 text-center">
         <IconBooks />
         <p className="text-muted-foreground text-sm font-semibold tracking-[0.2em] uppercase">
-          Welcome to Pitch Deck
+          Welcome to Knowledge Book LM
         </p>
-        <h1 className="text-3xl font-semibold tracking-tight">Create your pitch deck</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Create your workspaces</h1>
         <p className="text-muted-foreground max-w-sm">
-          Sign in or create an account to start building your pitch decks.
+          Sign in or create an account to start working with Knowledge Book LM.
         </p>
         <Button
           onClick={handleGoogleSignIn}

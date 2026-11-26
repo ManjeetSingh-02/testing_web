@@ -15,5 +15,5 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       <Outlet />
     </>
   ),
-  notFoundComponent: () => <NotFound type="Page" />,
+  notFoundComponent: () => <NotFound />,
 });
