@@ -1,3 +1,7 @@
+VITE_API_URL=http://localhost:3000/api
+VITE_API_VERSION_ENDPOINT=/v1
+VITE_AUTH_ENDPOINT=/auth
+
 ```tsx
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useChat } from '@ai-sdk/react';
